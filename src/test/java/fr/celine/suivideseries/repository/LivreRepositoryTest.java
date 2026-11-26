@@ -335,4 +335,51 @@ class LivreRepositoryTest {
                         tuple(2024, 1L)
                 );
     }
+
+    @Test
+    @DisplayName("Doit compter les séries commencées et finies par année en excluant les cas limites")
+    void compterSeriesCommenceesEtFiniesParAnnee_donneesVariees_returnsRepartitionCorrecte(){
+        Serie serie1 = new Serie("Cosmere", utilisateur, StatutSerie.TERMINEE, StatutPublication.TERMINEE, 20);
+        serie1.setDateFin(LocalDate.of(2025, Month.DECEMBER, 5));
+        Livre livreA = new Livre("Brandon Sanderson", "L'Empire ultime", "1111111111111", 1, StatutLivre.LU, FormatLivre.PAPIER, null, LocalDate.of(2025, Month.APRIL, 5), serie1);
+        Livre livreB = new Livre("Brandon Sanderson", "Le Puits de l'ascension", "2222222222222", 2, StatutLivre.LU, FormatLivre.PAPIER, null, LocalDate.of(2025, Month.MAY, 5), serie1);
+        Serie serie2 = new Serie("Rebecca Kean", utilisateur, StatutSerie.TERMINEE, StatutPublication.TERMINEE, 7);
+        serie2.setDateFin(LocalDate.of(2025, Month.DECEMBER, 5));
+        Livre livreC = new Livre("Cassandra O'Donnell", "Traquée", "3333333333333", 1, StatutLivre.LU, FormatLivre.PAPIER, null, LocalDate.of(2024, Month.APRIL, 5), serie2);
+        Serie serie3 = new Serie("Le Porteur de lumière", utilisateur, StatutSerie.EN_COURS, StatutPublication.TERMINEE, 5);
+        Livre livreD = new Livre("Brett Weeks", "Le Prisme noir", "4444444444444", 1, StatutLivre.LU, FormatLivre.PAPIER, null, LocalDate.of(2025, Month.APRIL, 5), serie3);
+        Serie serie4 = new Serie("Hunger Game", utilisateur, StatutSerie.EN_COURS, StatutPublication.TERMINEE, 3);
+        serie4.setDateFin(LocalDate.of(2025, Month.DECEMBER, 5));
+        Livre livreE = new Livre("Suzanne Collins", "Hunger Games", "5555555555555", 1, StatutLivre.DANS_PAL, FormatLivre.PAPIER, null, null, serie4);
+        Serie serie5 = new Serie("Warcraft", utilisateur, StatutSerie.EN_COURS, StatutPublication.TERMINEE, 20);
+        serie5.setDateFin(LocalDate.of(2024, Month.DECEMBER, 5));
+        Livre livreF = new Livre("Richard A. Knaark", "L'Aube des aspects", "6666666666666", 1, StatutLivre.LU, FormatLivre.PAPIER, null, LocalDate.of(2024, Month.AUGUST, 2), serie5);
+        Serie serie6 = new Serie("Kushiel", autreUtilisateur, StatutSerie.EN_COURS, StatutPublication.TERMINEE, 9);
+        serie6.setDateFin(LocalDate.of(2025, Month.DECEMBER, 5));
+        Livre livreG = new Livre("Jacqueline Carey", "La Marque", "7777777777777", 1, StatutLivre.LU, FormatLivre.PAPIER, null, LocalDate.of(2025, Month.APRIL, 5), serie6);
+
+        entityManager.persist(livreA);
+        entityManager.persist(livreB);
+        entityManager.persist(livreC);
+        entityManager.persist(livreD);
+        entityManager.persist(livreE);
+        entityManager.persist(livreF);
+        entityManager.persist(livreG);
+        entityManager.persist(serie1);
+        entityManager.persist(serie2);
+        entityManager.persist(serie3);
+        entityManager.persist(serie4);
+        entityManager.persist(serie5);
+        entityManager.persist(serie6);
+        entityManager.flush();
+
+        List<NombreParAnneeDTO> resultat = livreRepository.compterSerieCommenceesEtFiniesParAnnee(utilisateur);
+
+        assertThat(resultat)
+                .extracting(NombreParAnneeDTO::getAnnee, NombreParAnneeDTO::getNombre)
+                .containsExactly(
+                        tuple(2025, 1L),
+                        tuple(2024, 1L)
+                );
+    }
 }

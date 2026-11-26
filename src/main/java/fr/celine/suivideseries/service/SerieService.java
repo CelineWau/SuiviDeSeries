@@ -560,4 +560,9 @@ public class SerieService {
     public List<NombreParAnneeDTO> compterSeriesCommenceesParAnnee(Utilisateur utilisateur) {
         return livreRepository.compterSeriesCommenceesParAnnee(utilisateur);
     }
+
+    // Compter les séries commencées et finies par année
+    public List<NombreParAnneeDTO> compterSeriesCommenceesEtFiniesAnnee(Utilisateur utilisateur) {
+        return livreRepository.compterSerieCommenceesEtFiniesParAnnee(utilisateur);
+    }
 }

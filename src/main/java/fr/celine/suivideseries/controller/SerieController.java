@@ -156,6 +156,11 @@ public class SerieController {
         return ResponseEntity.ok(serieService.compterSeriesCommenceesParAnnee(utilisateurConnecte));
     }
 
+    @GetMapping("/seriesCommenceesEtFiniesAnnee")
+    public ResponseEntity<List<NombreParAnneeDTO>> afficherSeriesCommenceesEtFiniesAnnee(@AuthenticationPrincipal Utilisateur utilisateurConnecte) {
+        return ResponseEntity.ok(serieService.compterSeriesCommenceesEtFiniesAnnee(utilisateurConnecte));
+    }
+
     @PostMapping
     public ResponseEntity<Serie> creerSerie(@RequestBody SerieCreationDTO dto, @AuthenticationPrincipal Utilisateur utilisateurConnecte) {
         return ResponseEntity.status(HttpStatus.CREATED).body(serieService.creerSerie(dto.getNom(), utilisateurConnecte, dto.getStatutSerie(), dto.getStatutPublication(), dto.getNombreLivreTotal(),

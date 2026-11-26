@@ -45,4 +45,9 @@ public interface LivreRepository extends JpaRepository<Livre, Integer> {
     @Query("SELECT NEW fr.celine.suivideseries.dto.NombreParAnneeDTO(COUNT(l), YEAR(l.dateLecture)) FROM Livre l WHERE l.statutLivre = fr.celine.suivideseries.enums.StatutLivre.LU " +
             "AND l.numeroDansLaSerie = 1 AND l.dateLecture IS NOT NULL AND l.serie.utilisateur = ?1 GROUP BY YEAR(l.dateLecture) ORDER BY YEAR(l.dateLecture) DESC")
     List<NombreParAnneeDTO> compterSeriesCommenceesParAnnee(Utilisateur utilisateur);
+
+    @Query("SELECT NEW fr.celine.suivideseries.dto.NombreParAnneeDTO(COUNT(l), YEAR(l.dateLecture)) FROM Livre l WHERE l.statutLivre = fr.celine.suivideseries.enums.StatutLivre.LU " +
+            "AND l.numeroDansLaSerie = 1 AND l.dateLecture IS NOT NULL AND YEAR(l.serie.dateFin) = YEAR(l.dateLecture) AND l.serie.utilisateur = ?1 GROUP BY YEAR(l.dateLecture) " +
+            "ORDER BY YEAR(l.dateLecture) DESC")
+    List<NombreParAnneeDTO> compterSerieCommenceesEtFiniesParAnnee(Utilisateur utilisateur);
 }
