@@ -382,4 +382,48 @@ class LivreRepositoryTest {
                         tuple(2024, 1L)
                 );
     }
+
+    @Test
+    @DisplayName("Doit compter les séries avec seul le tome un lu par année en excluant les cas limites")
+    void compterSeriesSeulTomeUnLuParAnnee_donneesVariees_returnsRepartitionCorrecte(){
+        Serie serie1 = new Serie("Cosmere", utilisateur, StatutSerie.EN_COURS, StatutPublication.TERMINEE, 20);
+        Livre livreA = new Livre("Brandon Sanderson", "L'Empire ultime", "1111111111111", 1, StatutLivre.LU, FormatLivre.PAPIER, null, LocalDate.of(2024, Month.APRIL, 5), serie1);
+        Livre livreB = new Livre("Brandon Sanderson", "Le Puits de l'ascension", "2222222222222", 2, StatutLivre.LU, FormatLivre.PAPIER, null, LocalDate.of(2025, Month.MAY, 5), serie1);
+        Livre livreF = new Livre("Brandon Sanderson", "Le Héros des siècles", "6666666666666", 3, StatutLivre.LU, FormatLivre.PAPIER, null, LocalDate.of(2026, Month.DECEMBER, 5), serie1);
+        Serie serie2 = new Serie("Rebecca Kean", utilisateur, StatutSerie.EN_COURS, StatutPublication.TERMINEE, 7);
+        Livre livreC = new Livre("Cassandra O'Donnell", "Traquée", "3333333333333", 1, StatutLivre.LU, FormatLivre.PAPIER, null, LocalDate.of(2025, Month.APRIL, 5), serie2);
+        Livre livreH = new Livre("Cassandra O'Donnell", "Pacte de sang", "8888888888888", 2, StatutLivre.LU, FormatLivre.PAPIER, null, LocalDate.of(2025, Month.MAY, 5), serie2);
+        Serie serie3 = new Serie("Le Porteur de lumière", utilisateur, StatutSerie.EN_COURS, StatutPublication.TERMINEE, 5);
+        Livre livreD = new Livre("Brett Weeks", "Le Prisme noir", "4444444444444", 1, StatutLivre.LU, FormatLivre.PAPIER, null, LocalDate.of(2025, Month.APRIL, 5), serie3);
+        Serie serie4 = new Serie("Hunger Game", utilisateur, StatutSerie.EN_COURS, StatutPublication.TERMINEE, 3);
+        Livre livreE = new Livre("Suzanne Collins", "Hunger Game", "5555555555555", 1, StatutLivre.DANS_PAL, FormatLivre.PAPIER, null, null, serie4);
+        Livre livreI = new Livre("Suzanne Collins", "L'embrasement", "9999999999999", 2, StatutLivre.LU, FormatLivre.PAPIER, null, LocalDate.of(2025, Month.MAY, 5), serie4);
+        Serie serie5 = new Serie("Kushiel", autreUtilisateur, StatutSerie.EN_COURS, StatutPublication.TERMINEE, 9);
+        Livre livreG = new Livre("Jacqueline Carey", "La Marque", "7777777777777", 1, StatutLivre.LU, FormatLivre.PAPIER, null, LocalDate.of(2024, Month.APRIL, 5), serie5);
+
+        entityManager.persist(serie1);
+        entityManager.persist(serie2);
+        entityManager.persist(serie3);
+        entityManager.persist(serie4);
+        entityManager.persist(serie5);
+        entityManager.persist(livreA);
+        entityManager.persist(livreB);
+        entityManager.persist(livreC);
+        entityManager.persist(livreD);
+        entityManager.persist(livreE);
+        entityManager.persist(livreF);
+        entityManager.persist(livreG);
+        entityManager.persist(livreH);
+        entityManager.persist(livreI);
+        entityManager.flush();
+
+        List<NombreParAnneeDTO> resultat = livreRepository.compterSeriesAvecSeulTomeUnParAnnee(utilisateur);
+
+        assertThat(resultat)
+                .extracting(NombreParAnneeDTO::getAnnee, NombreParAnneeDTO::getNombre)
+                .containsExactly(
+                        tuple(2025, 1L),
+                        tuple(2024, 1L)
+                );
+    }
 }
